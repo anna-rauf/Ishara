@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ishara</title><meta name="claude:search" content="Ishara is an early prototype where you tap cards for Pakistan Sign Language computing terms to build a small program, then run it and see the Python code and output.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6f5;--fg:#102a2c;--card:#fff;--line:#b9cbc8;--go:#0b6e69;--on:#fff;--warn:#8a5300;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2023;--fg:#e8f1ef;--card:#183034;--line:#3a575a;--go:#6fd3c6;--on:#06201e;--warn:#f0b860;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f2023;--fg:#e8f1ef;--card:#183034;--line:#3a575a;--go:#6fd3c6;--on:#06201e;--warn:#f0b860;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1rem}h1{font-size:2rem;margin:.2em 0}h2{font-size:1rem;margin:1.2em 0 .5em}
+.g{display:flex;flex-wrap:wrap;gap:.5rem}.c{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.c.p{border-style:dashed;border-color:var(--warn)}
+button,.c a{font:inherit;color:inherit;background:none;border:0;padding:.55rem .7rem;cursor:pointer;text-decoration:none;min-height:44px}
+.c a{border-left:1px solid var(--line)}.b{border:1px solid var(--go);border-radius:8px}.run{background:var(--go);color:var(--on);font-weight:700}
+#seq{min-height:3.5rem;border:2px solid var(--go);border-radius:12px;padding:.5rem;background:var(--card)}
+#seq button{border:1px solid var(--line);border-radius:8px}
+pre{background:var(--card);border-radius:10px;padding:.8rem;overflow-x:auto;min-height:3rem;margin:0}
+small{display:block;margin:1rem 0}
+</style></head><body><main>
+<h1>Ishara</h1><p>Build a program with Pakistan Sign Language computing terms. Tap cards, then press Run. “Sign ↗” opens the PSL dictionary entry.</p>
+<h2>Try an example</h2><div class="g" id="ex"></div>
+<h2>Your program (tap a card to remove it)</h2><div id="seq" class="g" aria-live="polite"></div>
+<p class="g"><button class="b run" id="run">Run</button><button class="b" id="undo">Undo</button><button class="b" id="clear">Clear</button></p>
+<h2>Python</h2><pre id="code"></pre><h2>Output</h2><pre id="out" aria-live="polite"></pre>
+<div id="pal"></div>
+<small>Early prototype. Dashed cards are placeholders, not real PSL signs. Dictionary matches have not yet been verified by a fluent signer; “check” marks partial matches. Dictionary videos © FESF, linked only.</small>
+</main><script>
+const D=[["continue_statement", "Continue Statement", "CONTINUE", null, "exact", "https://psl.org.pk/dictionary/72-verbs/4932-continue"], ["type_casting", "Type Casting", "TYPE_CAST", null, "partial", "https://psl.org.pk/dictionary/72-verbs/4934-convert"], ["index", "Index", "INDEX", null, "exact", "https://psl.org.pk/dictionary/57-nouns-general/3454-index"], ["function", "Function", "FUNCTION_DEF", null, "exact", "https://psl.org.pk/dictionary/57-nouns-general/3416-function"], ["return_statement", "Return Statement", "RETURN", null, "exact", "https://psl.org.pk/dictionary/72-verbs/5210-return"], ["default_parameter", "Default Parameter", "DEFAULT_PARAM", null, "partial", "https://psl.org.pk/dictionary/28-computer/6290-default"], ["import_statement", "Import Statement", "IMPORT", null, "partial", "https://psl.org.pk/dictionary/28-computer/6318-import"], ["object", "Object", "OBJECT", null, "exact", "https://psl.org.pk/dictionary/57-nouns-general/3533-object"], ["constructor", "Constructor", "CONSTRUCTOR", null, "partial", "https://psl.org.pk/dictionary/72-verbs/4930-construct"], ["compiler", "Compiler", "COMPILER", null, "partial", "https://psl.org.pk/dictionary/72-verbs/4913-compile"], ["print_statement", "Print Statement", "PRINT", null, "exact", "https://psl.org.pk/dictionary/72-verbs/5170-print"], ["file", "File", "FILE", null, "partial", "https://psl.org.pk/dictionary/28-computer/6278-computer-file"], ["file_read", "File Read", "FILE_READ", null, "exact", "https://psl.org.pk/dictionary/72-verbs/5180-read"], ["file_write", "File Write", "FILE_WRITE", null, "exact", "https://psl.org.pk/dictionary/72-verbs/5324-write"], ["database", "Database", "DATABASE", null, "exact", "https://psl.org.pk/dictionary/57-nouns-general/3305-database"], ["server", "Server", "SERVER", null, "exact", "https://psl.org.pk/dictionary/28-computer/6566-server"], ["client", "Client", "CLIENT", null, "exact", "https://psl.org.pk/dictionary/59-office/3741-client"], ["number", "Number", "NUMBER", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2988-number"], ["digit", "Digit", "NUMBER", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2958-digit"], ["decimal", "Decimal", "FLOAT", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2955-decimal"], ["addition", "Addition", "OP_ADD", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2939-addition"], ["subtraction", "Subtraction", "OP_SUBTRACT", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/3014-subtraction"], ["multiplication", "Multiplication", "OP_MULTIPLY", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2985-multiplication"], ["division", "Division", "OP_DIVIDE", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2959-division"], ["less_than", "Less Than", "OP_LESS_THAN", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2976-less-than"], ["greater_than", "Greater Than", "OP_GREATER_THAN", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/2969-greater-than"], ["equivalent", "Equivalent", "OP_EQUAL", null, "partial", "https://psl.org.pk/dictionary/53-mathematics/7393-equivalent"], ["curly_bracket", "Curly Bracket", "BRACE", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/7343-curly-bracket"], ["square_brackets", "Square Brackets", "BRACKET", null, "exact", "https://psl.org.pk/dictionary/53-mathematics/7738-square-brackets"], ["finite_set", "Set", "SET", null, "partial", "https://psl.org.pk/dictionary/53-mathematics/7421-finite-set"], ["comma", "Comma", "COMMA", null, "exact", "https://psl.org.pk/dictionary/41-grammar/2223-comma"], ["full_stop", "Full Stop / Period", "PERIOD", null, "exact", "https://psl.org.pk/dictionary/41-grammar/2231-full-stop"], ["number_one", "One", "NUMBER_LITERAL", "1", "exact", "https://psl.org.pk/dictionary/58-numbers/6006-one"], ["number_two", "Two", "NUMBER_LITERAL", "2", "exact", "https://psl.org.pk/dictionary/58-numbers/7775-two"], ["number_three", "Three", "NUMBER_LITERAL", "3", "exact", "https://psl.org.pk/dictionary/58-numbers/7761-three"], ["number_five", "Five", "NUMBER_LITERAL", "5", "exact", "https://psl.org.pk/dictionary/58-numbers/7426-five"], ["number_seven", "Seven", "NUMBER_LITERAL", "7", "exact", "https://psl.org.pk/dictionary/58-numbers/7708-seven"], ["number_eight", "Eight", "NUMBER_LITERAL", "8", "exact", "https://psl.org.pk/dictionary/58-numbers/7378-eight"], ["number_nine", "Nine", "NUMBER_LITERAL", "9", "exact", "https://psl.org.pk/dictionary/58-numbers/7598-nine"], ["number_ten", "Ten", "NUMBER_LITERAL", "10", "exact", "https://psl.org.pk/dictionary/58-numbers/3702-10"], ["number_twenty", "Twenty", "NUMBER_LITERAL", "20", "exact", "https://psl.org.pk/dictionary/58-numbers/3703-20"], ["number_hundred", "One Hundred", "NUMBER_LITERAL", "100", "exact", "https://psl.org.pk/dictionary/58-numbers/3711-100"], ["assign", "Assign", "ASSIGN", null, null, null], ["variable_a", "Variable A", "VARIABLE", "a", null, null], ["variable_b", "Variable B", "VARIABLE", "b", null, null], ["variable_c", "Variable C", "VARIABLE", "c", null, null], ["if_statement", "If", "IF", null, null, null], ["else_statement", "Else", "ELSE", null, null, null], ["repeat_statement", "Repeat", "REPEAT", null, null, null], ["true", "True", "TRUE", null, null, null], ["false", "False", "FALSE", null, null, null]],M=Object.fromEntries(D.map(d=>[d[0],d]));
+const OP={OP_ADD:'+',OP_SUBTRACT:'-',OP_MULTIPLY:'*',OP_DIVIDE:'/',OP_LESS_THAN:'<',OP_GREATER_THAN:'>',OP_EQUAL:'=='};
+const $=i=>document.getElementById(i);let seq=[];
+function compile(ids){
+let i=0;const t=ids.map(x=>M[x]),peek=()=>t[i]&&t[i][2];
+const need=(k,n)=>{if(peek()!==k)throw Error('Missing '+n+'.');i++};
+function primary(){const d=t[i],k=peek();
+if(k==='NUMBER_LITERAL'){i++;return{c:String(+d[3]),f:()=>({v:+d[3]})}}
+if(k==='TRUE'||k==='FALSE'){i++;const v=k==='TRUE';return{c:v?'True':'False',f:()=>({v:+v,b:1})}}
+if(k==='VARIABLE'){i++;const n=name(d);return{c:n,f:e=>{if(!(n in e))throw Error(n+' has no value yet. Assign it first.');return e[n]}}}
+if(k==='BRACKET'){i++;const x=expr();need('BRACKET','a closing square bracket');return x}
+throw Error(d?'“'+d[1]+'” cannot go here. A number or variable is needed.':'A number or variable is needed at the end.')}
+const level=(ops,next)=>()=>{let a=next();while(ops.includes(peek())){const o=OP[t[i++][2]],l=a,r=next();a={c:`(${l.c} ${o} ${r.c})`,f:e=>calc(o,l.f(e),r.f(e))}}return a};
+const term=level(['OP_MULTIPLY','OP_DIVIDE'],primary),add=level(['OP_ADD','OP_SUBTRACT'],term),expr=level(['OP_LESS_THAN','OP_GREATER_THAN','OP_EQUAL'],add);
+const name=d=>d[0].slice(-1);
+function block(){need('BRACE','an opening curly bracket');const a=[];while(t[i]&&peek()!=='BRACE')a.push(stmt());need('BRACE','a closing curly bracket');return a}
+const ind=b=>(b.length?b.flatMap(s=>s.l):['pass']).map(x=>'    '+x),all=(b,e,o)=>b.forEach(s=>s.f(e,o));
+function stmt(){const k=peek();
+if(k==='PRINT'){i++;const x=expr();return{l:[`print(${x.c})`],f:(e,o)=>{if(o.push(show(x.f(e)))>200)throw Error('Too much output.')}}}
+if(k==='RETURN')throw Error('Return only works inside a function, which is not supported yet.');
+if(k==='IF'){i++;const c=expr(),a=block();let b=null;if(peek()==='ELSE'){i++;b=block()}
+return{l:[`if ${c.c}:`,...ind(a),...(b?['else:',...ind(b)]:[])],f:(e,o)=>all(c.f(e).v?a:b||[],e,o)}}
+if(k==='REPEAT'){i++;const n=expr(),a=block();return{l:[`for _ in range(${n.c}):`,...ind(a)],f:(e,o)=>{const v=n.f(e);if(v.d)throw Error('Repeat needs a whole number.');if(v.v>1000)throw Error('Repeat is limited to 1000.');for(let j=0;j<v.v;j++)all(a,e,o)}}}
+if(k==='VARIABLE'&&t[i+1]&&t[i+1][2]==='ASSIGN'){const n=name(t[i]);i+=2;const x=expr();return{l:[`${n} = ${x.c}`],f:e=>{e[n]=x.f(e)}}}
+const x=expr();return{l:[x.c],f:e=>{x.f(e)}}}
+const p=[];while(i<t.length)p.push(stmt());return p}
+function calc(o,a,b){const x=a.v,y=b.v,d=a.d||b.d;
+if(o==='/'){if(!y)throw Error('Cannot divide by zero.');return{v:x/y,d:1}}
+if(o==='<')return{v:+(x<y),b:1};if(o==='>')return{v:+(x>y),b:1};if(o==='==')return{v:+(x===y),b:1};
+const v=o==='+'?x+y:o==='-'?x-y:x*y;if(Math.abs(v)>Number.MAX_SAFE_INTEGER)throw Error('That number is too big.');return{v,d}}
+const show=r=>r.b?(r.v?'True':'False'):r.d&&Number.isInteger(r.v)?r.v+'.0':String(r.v);
+function run(){$('out').textContent='';$('code').textContent='';try{const p=compile(seq);$('code').textContent=p.flatMap(s=>s.l).join('\n');const o=[],e={};p.forEach(s=>s.f(e,o));$('out').textContent=o.join('\n')||'(nothing printed)'}catch(x){$('out').textContent=x.message}}
+function el(tag,text,fn,cls){const b=document.createElement(tag);b.textContent=text;if(cls)b.className=cls;if(fn)b.onclick=fn;return b}
+function draw(){$('seq').replaceChildren(...seq.map((x,j)=>el('button',M[x][1],()=>{seq.splice(j,1);draw()})));$('code').textContent=$('out').textContent=''}
+const G=[['Numbers',['NUMBER_LITERAL']],['Maths',Object.keys(OP)],['Actions',['PRINT','ASSIGN','IF','ELSE','REPEAT']],['Brackets',['BRACKET','BRACE']],['Variables and truth',['VARIABLE','TRUE','FALSE']]];
+for(const[h,k]of G){const g=el('div','',null,'g');for(const d of D.filter(d=>k.includes(d[2]))){const c=el('span','',null,'c'+(d[4]?'':' p'));c.append(el('button',d[1]+(d[4]==='partial'?' (check)':''),()=>{seq.push(d[0]);draw()}));if(d[5]){const a=el('a','Sign ↗');a.href=d[5];a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','PSL sign for '+d[1]);c.append(a)}g.append(c)}$('pal').append(el('h2',h),g)}
+const n=x=>'number_'+x,P='print_statement',B='curly_bracket',V='variable_a';
+const EX={'1 + 2':[P,n('one'),'addition',n('two')],'If / else':[V,'assign',n('five'),'if_statement',V,'greater_than',n('two'),B,P,n('one'),B,'else_statement',B,P,n('two'),B],'Repeat':['repeat_statement',n('three'),B,P,n('one'),B]};
+for(const k in EX)$('ex').append(el('button',k,()=>{seq=[...EX[k]];draw();run()},'b'));
+$('run').onclick=run;$('undo').onclick=()=>{seq.pop();draw()};$('clear').onclick=()=>{seq=[];draw()};
+seq=[...EX['1 + 2']];draw();run();
+</script></body></html>
